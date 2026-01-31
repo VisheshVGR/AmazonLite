@@ -3,6 +3,15 @@ Schema overview — AmazonLite (explanations)
 Summary
 
 - The schema models a simple inventory / orders system with role-based access and auditing.
+- Seeds: create roles, permissions, categories and sample products. **Note:** seeds do **not** create any users (including admin). Create users via the app or manually, and promote with SQL:
+
+```sql
+-- promote a user to admin by user id or email
+UPDATE users SET role_id = (SELECT id FROM roles WHERE name = 'admin') WHERE id = <user_id>;
+-- or by email
+UPDATE users SET role_id = (SELECT id FROM roles WHERE name = 'admin') WHERE email = 'user@example.com';
+```
+
 - Tables: roles, permissions, role_permissions, users, addresses, categories, products, product_images, orders, order_items, payments, sessions, audit_logs.
 - Triggers: create audit entries when products update, orders insert, users delete.
 
