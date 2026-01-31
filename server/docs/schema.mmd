@@ -1,0 +1,142 @@
+erDiagram
+    ROLES {
+      INT id PK "auto"
+      VARCHAR name "unique"
+      VARCHAR description
+      BOOLEAN is_deleted
+      TIMESTAMP deleted_at
+      INT deleted_by FK
+      TIMESTAMP created_at
+    }
+
+    PERMISSIONS {
+      INT id PK "auto"
+      VARCHAR name "unique"
+      VARCHAR description
+    }
+
+    ROLE_PERMISSIONS {
+      INT role_id FK
+      INT permission_id FK
+    }
+
+    USERS {
+      INT id PK "auto"
+      VARCHAR username "unique"
+      VARCHAR email "unique"
+      VARCHAR password_hash
+      INT role_id FK
+      BOOLEAN is_deleted
+      TIMESTAMP deleted_at
+      INT deleted_by FK
+      TIMESTAMP created_at
+      TIMESTAMP last_login_at
+    }
+
+    ADDRESSES {
+      INT id PK "auto"
+      INT user_id FK
+      VARCHAR line1
+      VARCHAR line2
+      VARCHAR city
+      VARCHAR state
+      VARCHAR postal_code
+      VARCHAR country
+      TIMESTAMP created_at
+    }
+
+    CATEGORIES {
+      INT id PK "auto"
+      VARCHAR name "unique"
+      VARCHAR slug "unique"
+      BOOLEAN is_deleted
+      TIMESTAMP deleted_at
+    }
+
+    PRODUCTS {
+      INT id PK "auto"
+      VARCHAR sku "unique"
+      VARCHAR name
+      TEXT description
+      DECIMAL price
+      INT qty
+      INT category_id FK
+      BOOLEAN is_deleted
+      TIMESTAMP deleted_at
+      INT deleted_by FK
+      TIMESTAMP created_at
+      TIMESTAMP updated_at
+    }
+
+    PRODUCT_IMAGES {
+      INT id PK "auto"
+      INT product_id FK
+      VARCHAR url
+      VARCHAR alt
+    }
+
+    ORDERS {
+      INT id PK "auto"
+      INT user_id FK
+      VARCHAR status
+      DECIMAL total
+      JSON customer_snapshot
+      INT shipping_address_id FK
+      INT billing_address_id FK
+      TIMESTAMP created_at
+    }
+
+    ORDER_ITEMS {
+      INT id PK "auto"
+      INT order_id FK
+      INT product_id FK
+      INT qty
+      DECIMAL price
+    }
+
+    PAYMENTS {
+      INT id PK "auto"
+      INT order_id FK
+      VARCHAR provider
+      DECIMAL amount
+      VARCHAR status
+      VARCHAR provider_reference
+      TIMESTAMP created_at
+    }
+
+    SESSIONS {
+      CHAR id PK
+      INT user_id FK
+      VARCHAR token_hash
+      VARCHAR user_agent
+      VARCHAR ip
+      DATETIME expires_at
+      TIMESTAMP created_at
+    }
+
+    AUDIT_LOGS {
+      INT id PK "auto"
+      VARCHAR table_name
+      INT row_id
+      VARCHAR action
+      JSON old_data
+      JSON new_data
+      INT performed_by FK
+      TIMESTAMP performed_at
+    }
+
+    ROLES ||--o{ USERS : has
+    ROLES ||--o{ ROLE_PERMISSIONS : has
+    PERMISSIONS ||--o{ ROLE_PERMISSIONS : has
+    USERS ||--o{ ADDRESSES : has
+    CATEGORIES ||--o{ PRODUCTS : has
+    PRODUCTS ||--o{ PRODUCT_IMAGES : has
+    USERS ||--o{ ORDERS : places
+    ORDERS ||--o{ ORDER_ITEMS : has
+    PRODUCTS ||--o{ ORDER_ITEMS : part_of
+    ORDERS ||--o{ PAYMENTS : has
+    USERS ||--o{ SESSIONS : has
+    USERS ||--o{ AUDIT_LOGS : performs
+    PRODUCTS ||--o{ AUDIT_LOGS : audited
+    ORDERS ||--o{ AUDIT_LOGS : audited
+
