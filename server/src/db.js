@@ -11,4 +11,18 @@ const pool = mysql.createPool({
   connectionLimit: 10,
 });
 
-module.exports = pool;
+async function testConnection() {
+  const conn = await pool.getConnection();
+  try {
+    const [rows] = await conn.query('SELECT 1+1 AS result');
+    return rows[0];
+  } finally {
+    conn.release();
+  }
+}
+
+async function closePool() {
+  await pool.end();
+}
+
+module.exports = { pool, testConnection, closePool };
