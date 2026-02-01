@@ -81,6 +81,7 @@ erDiagram
       VARCHAR status
       DECIMAL total
       JSON customer_snapshot
+      VARCHAR customer_email "generated, indexed"
       INT shipping_address_id FK
       INT billing_address_id FK
       TIMESTAMP created_at

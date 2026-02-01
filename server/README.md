@@ -10,9 +10,26 @@ This folder follows a modular startup approach:
 Run locally:
 
 1. Copy `.env.example` → `.env` and fill values.
+
+Create DB (if it doesn't exist):
+
+- Using local MySQL CLI (recommended):
+
+  ```bash
+  mysql -u root -p -e "CREATE DATABASE IF NOT EXISTS amazonlite CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
+  ```
+
+- Or create a dedicated DB user and grant privileges (recommended for apps):
+
+  ```bash
+  mysql -u root -p -e "CREATE DATABASE IF NOT EXISTS amazonlite CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci; CREATE USER 'amazon'@'127.0.0.1' IDENTIFIED BY 'strongpassword'; GRANT ALL PRIVILEGES ON amazonlite.* TO 'amazon'@'127.0.0.1'; FLUSH PRIVILEGES;"
+  ```
+
+(For Docker: set `MYSQL_DATABASE` in `docker-compose.yml` and `docker compose up -d` will create it.)
+
 2. `cd server`
 3. `npm run migrate` and `npm run seed` (optional)
 4. `npm run dev` (starts server with nodemon)
 
-Notes:
-- Keep `app.js` free of long-running initialization tasks; use `start.js` for processes that need to run once on startup (DB checks, scheduled jobs, etc.).
+Notes:- The migrations include a STORED generated column `orders.customer_email` (extracted from `customer_snapshot`) and conditional indexes to optimize searches by customer email and common lookup columns (sku, user email, orders.user_id). These DDL operations are performed only if missing to support idempotent runs.
+- Rollbacks (`exports.down`) were improved to explicitly remove any conditionally-created indexes, generated columns, and the `fk_roles_deleted_by` constraint to ensure clean rollbacks.- Keep `app.js` free of long-running initialization tasks; use `start.js` for processes that need to run once on startup (DB checks, scheduled jobs, etc.).

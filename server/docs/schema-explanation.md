@@ -147,6 +147,11 @@ Indexes & Constraints
 - Unique constraints: usernames, emails, skus, category slugs.
 - Foreign keys enforce referential integrity: if a referenced row is removed, ON DELETE rules decide behavior (CASCADE, SET NULL, RESTRICT).
 - Indexes: added on frequently-queried columns (sku, user email, orders.user_id) for performance.
+- Generated columns & JSON: the migration adds a **STORED generated column** `customer_email` on `orders`, extracted from `customer_snapshot` JSON, and an index `idx_orders_customer_email` to support efficient lookups by customer email (e.g., searching past orders by buyer's email).
+
+Migration improvements
+
+- The migration now includes modular helper functions to safely add indexes, generated columns and constraints only when missing. The `exports.down` rollback was improved to drop these items explicitly (indexes, generated columns, and the `fk_roles_deleted_by` foreign key) to ensure clean and idempotent rollbacks.
 
 Transactions & Atomicity
 
